@@ -1,0 +1,59 @@
+name: Documentation checks
+
+on:
+  push:
+    branches: [main, "auto/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate Markdown files and local links
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          root = Path.cwd().resolve()
+          if not (root / "README.md").is_file() or not (root / "README.md").read_text(encoding="utf-8").strip():
+              raise SystemExit("Root README.md is missing or empty")
+          link_pattern = re.compile(r"!?(?:\[[^\]]*\])\(([^)\s]+)(?:\s+[^)]*)?\)")
+          errors = []
+          markdown_files = [p for p in root.rglob("*.md") if ".git" not in p.parts]
+          for markdown_file in markdown_files:
+              content = markdown_file.read_text(encoding="utf-8")
+              for match in link_pattern.finditer(content):
+                  raw = match.group(1)
+                  parsed = urlsplit(raw)
+                  if parsed.scheme or raw.startswith("#"):
+                      continue
+                  target = unquote(parsed.path)
+                  if not target:
+                      continue
+                  destination = (markdown_file.parent / target).resolve()
+                  try:
+                      destination.relative_to(root)
+                  except ValueError:
+                      errors.append(f"{markdown_file.relative_to(root)}: path escapes repository: {raw}")
+                      continue
+                  if not destination.exists():
+                      errors.append(f"{markdown_file.relative_to(root)}: missing link: {raw}")
+          if errors:
+              print("\n".join(errors))
+              raise SystemExit(1)
+          print(f"PASS: checked {len(markdown_files)} Markdown files and local links")
+          PY
