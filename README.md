@@ -101,3 +101,21 @@ Help students understand assembly-level programming
 Provide ready-to-run examples
 
 Serve as a reference for lab submissions & viva
+
+---
+
+## Repository layout and file formats
+
+The practical programmes are stored as individual files in the repository root. Several filenames have no extension, so open them in a text editor when your operating system does not recognise the file type. The repository includes examples labelled for 8085, 8086 and 8051 processors, as well as interfacing exercises.
+
+For example, `1. ASCII CODE TO HEX CODE CONVERSION` contains an 8085-style instruction sequence and a sample memory-data table. Use the processor named by each programme when selecting an assembler or simulator; an 8086 tool is not a substitute for an 8085 or 8051 environment.
+
+## Reproducing an exercise
+
+1. Select a programme and identify its target processor from the filename or source comments.
+2. Read the algorithm and input/output notes before assembling or entering the instructions.
+3. Use a compatible simulator or laboratory kit for that processor.
+4. Record the simulator or hardware version, input values, register/memory observations and actual output.
+5. Compare with any sample data supplied in the file. Mark missing or untested output as not verified rather than assuming a successful run.
+
+The repository is a learning reference, not a packaged application. No automated assembly or hardware test suite is currently configured.
